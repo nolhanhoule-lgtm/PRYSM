@@ -4,7 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<title>WIARM UP</title>
+<title>Prime</title>
+<meta name="apple-mobile-web-app-title" content="Prime">
 <style>
 :root{color-scheme:light dark;--bg:#f5f5f7;--card:#fff;--tx:#1d1d1f;--mu:#6e6e73;--ac:#e8380d}
 @media(prefers-color-scheme:dark){:root{--bg:#000;--card:#1c1c1e;--tx:#f5f5f7;--mu:#98989d}}
@@ -81,6 +82,17 @@ h1{font-weight:600}
 #chrono{position:fixed;left:12px;right:12px;bottom:calc(132px + env(safe-area-inset-bottom));max-width:420px;margin:auto;z-index:5;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:14px}
 [hidden]{display:none!important}
 svg.graph{width:100%;height:auto;overflow:visible}
+nav button{font-size:9.5px}
+
+.dark{background:#0d0d10;color:#f5f5f7;border:1px solid #ffffff1f}.dark .mu{color:#a1a1a8}
+.body{display:flex;gap:8px}.body svg{width:50%;height:auto}
+.body .m{cursor:pointer;fill:var(--rk);stroke:#0d0d10;stroke-width:1.5;opacity:.4;transition:filter .2s,opacity .2s}
+.body .m.t{opacity:1}.body .m:hover,.body .m.sel{filter:brightness(1.6);opacity:1}
+.glow{filter:drop-shadow(0 0 6px var(--rk))}
+#up{position:fixed;inset:0;z-index:20;background:#000e;color:#fff;display:grid;place-content:center;text-align:center}
+#up b{font-size:90px;animation:pop .8s cubic-bezier(.2,1.6,.4,1)}
+@keyframes pop{from{transform:scale(0) rotate(-90deg)}}
+@media(prefers-reduced-motion:reduce){#up b{animation:none}}
 </style>
 </head>
 <body>
@@ -120,7 +132,7 @@ const views={
 home(){
  const week=S.hist.filter(h=>h.date>=monday()).length, today=S.seances.find(s=>s.id===S.plan[(new Date().getDay()+6)%7]);
  const goal=Object.values(S.plan).filter(Boolean).length||3;
- return `<h1>WIARM UP</h1>`
+ return `<h1>Prime</h1>`
  +card(`<b>${week} / ${goal} séances cette semaine</b><progress max="${goal}" value="${week}"></progress><div class="mu">${S.hist.length} au total, ${Object.keys(records()).length} exercices avec record</div>`)
  +card(`Niveau ${Math.floor(S.xp/500)+1}<progress max="500" value="${S.xp%500}"></progress><div class="mu">${S.xp%500} / 500 XP, ${S.coins} Coins</div>`)
  +(today?card(`<b>Aujourd’hui : ${esc(today.nom)}</b><p>${b('Commencer en mode Focus',`start(${S.seances.indexOf(today)})`,'p')}</p>`):b('Choisir une séance',"go('seances')",'p'));
@@ -199,7 +211,7 @@ render=function(){
 views.home=()=>{
  const week=S.hist.filter(h=>h.date>=monday()).length,goal=Object.values(S.plan).filter(Boolean).length||3;
  const i=S.seances.findIndex(s=>s.id===S.plan[(new Date().getDay()+6)%7]),s=S.seances[i];
- return '<div class="mu">'+new Date().toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'})+'</div><h1>WIARM UP</h1>'
+ return '<div class="mu">'+new Date().toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'})+'</div><h1>Prime</h1>'
  +(connected()?'':card('<b>Sauvegarde ta progression</b><p class="mu">Connecte-toi pour la retrouver sur tous tes appareils.</p>'+b('Se connecter ou créer un compte','compte()','p')))
  +card('<div class="center"><div class="ring" style="--v:'+Math.min(100,week/goal*100)+'"><span>'+week+'/'+goal+'</span></div><b>Séances cette semaine</b></div>')
  +card('<b>'+(s?'Aujourd’hui : '+esc(s.nom):'Aucune séance prévue aujourd’hui')+'</b><p>'+(s?b('Commencer la séance','start('+i+')','p'):b('Choisir une séance',"go('seances')",'p'))+'</p>')
@@ -232,7 +244,7 @@ views.home=()=>{
  const done=new Set(week.map(h=>(new Date(h.date).getDay()+6)%7));
  const i=S.seances.findIndex(x=>x.id===S.plan[today]),x=S.seances[i];
  let on=false;try{on=!!me}catch(e){}
- return '<div class="mu">'+new Date().toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'})+'</div><h1>Bonjour</h1>'
+ return '<div class="mu">'+new Date().toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'})+'</div><h1>Prime</h1>'
  +'<div class="hero">'+week.length+'<small> / '+goal+' séances</small></div><div class="days">'+J.map((j,d)=>'<span class="'+(done.has(d)?'done':'')+(d===today?' today':'')+'"><i></i>'+j[0]+'</span>').join('')+'</div>'
  +card('<div class="mu">Aujourd’hui</div><h2 style="margin:2px 0 8px">'+(x?esc(x.nom):'Repos')+'</h2>'+(x?x.ex.map(e=>'<div class="line"><span>'+esc(e.n)+'</span><span class="mu">'+e.s+' × '+e.r+'</span></div>').join(''):'<div class="mu">Aucune séance prévue</div>')+'<p>'+(x?b('Commencer','start('+i+')','p'):b('Choisir une séance',"go('seances')",'p'))+'</p>')
  +card('<div class="line"><span>Niveau '+(Math.floor(S.xp/500)+1)+'</span><span class="mu">'+S.coins+' Coins</span></div><progress max="500" value="'+(S.xp%500)+'"></progress>')
@@ -312,6 +324,65 @@ focus=(old=>function(){const L=S.live;if(!L.warm)return old();
  const steps=(L.warmup??defWarm(L.ex[0].n)).split('\n').filter(t=>t.trim());
  return '<h1>Échauffement</h1><p class="mu">Pour '+esc(L.nom)+'</p>'+steps.map(t=>card('<label><input type="checkbox" style="width:auto;min-height:0"> '+esc(t)+'</label>')).join('')+b('Passer aux séries','S.live.warm=false;save();render()','p')+' '+b('Abandonner','quit(this)')})(focus);
 render();
+</script>
+<script>
+const MOTS=['Montre-leur que tu en es capable.','La régularité construit la force.','« Ce n’est pas parce que les choses sont difficiles que nous n’osons pas, c’est parce que nous n’osons pas qu’elles sont difficiles. » <small class="mu">Sénèque</small>','Tu es sûr que tu vas le faire ? Prouve-le-moi.','La force se gagne série après série.','« Ce qui ne me tue pas me rend plus fort. » <small class="mu">Nietzsche</small>','C’est tout ? Je sais que tu peux mieux faire.','Petit progrès aujourd’hui, grande différence demain.','« La fortune sourit aux audacieux. » <small class="mu">Virgile</small>','La version d’hier de toi attend d’être battue.','La discipline commence là où l’envie s’arrête.','« À vaincre sans péril, on triomphe sans gloire. » <small class="mu">Corneille</small>','Les excuses ne soulèvent rien. Toi, si.','Personne ne fera cette série à ta place.','Tu as dit que tu le ferais. Alors fais-le.','Propre d’abord, lourd ensuite.','Ils doutent ? Laisse tes résultats répondre.','Ce que tu répètes finit par te transformer.','Le canapé pensait que tu resterais. Il s’est trompé.','Une répétition de plus qu’hier, c’est déjà gagner.','Pas envie ? Tu es là quand même. Maintenant, prouve-le.','Ton futur toi te regarde. Impressionne-le.','On parle beaucoup ou on fait la série ?','Construis-toi en silence, les résultats parleront.','« Combien de temps vas-tu encore attendre avant d’exiger le meilleur de toi-même ? » <small class="mu">Épictète</small>','« Es-tu né pour rester au chaud sous tes couvertures ? » <small class="mu">Marc Aurèle</small>','« Il ne s’agit plus de discuter de ce que doit être un homme de bien, mais de l’être. » <small class="mu">Marc Aurèle</small>','« Pendant qu’on remet la vie à plus tard, elle passe. » <small class="mu">Sénèque</small>','« De l’audace, encore de l’audace, toujours de l’audace ! » <small class="mu">Danton</small>','« Ceux qui vivent, ce sont ceux qui luttent. » <small class="mu">Victor Hugo</small>'];
+focus=(old=>function(){const L=S.live,k=L.sets.length;
+ const msg=L.warm?'Prends le temps de bien t’échauffer.':k&&k>=L.ex.reduce((a,x)=>a+x.s,0)?'Toutes les séries prévues sont faites. Bravo !':MOTS[(Math.floor(L.t/1000)+k)%MOTS.length];
+ return '<div class="c center" role="status"><b>'+msg+'</b></div>'+old()})(focus);
+render();
+</script>
+<script>
+views.idees=()=>'<h1>Idées</h1><p class="mu">Une recommandation pour améliorer Prime ? Envoie-la.</p><input id="who" placeholder="Ton pseudo (facultatif)" maxlength="40"><textarea id="idea" rows="6" maxlength="1500" placeholder="Ta recommandation"></textarea><p>'+b('Envoyer','sendIdea(this)','p')+'</p><div class="mu" id="sent" role="status"></div>';
+async function sendIdea(btn){const message=$('idea').value.trim(),out=$('sent');if(!message){out.textContent='Écris d’abord ta recommandation.';return}
+ btn.disabled=true;out.textContent='Envoi…';
+ try{const r=await fetch('https://formsubmit.co/ajax/nolhanhoule@icloud.com',{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify({_subject:'Prime : nouvelle recommandation',pseudo:$('who').value||'Anonyme',message})});
+  const d=await r.json();if(!r.ok||String(d.success)!=='true')throw 0;$('idea').value='';out.textContent='Merci, ta recommandation est envoyée.'}
+ catch(e){out.textContent='L’envoi a échoué. Ton texte est conservé, réessaie plus tard.'}
+ btn.disabled=false}
+render=(old=>function(){old();if(S.live)return;const nav=$('nav'),t=document.createElement('button');
+ t.innerHTML='<svg viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/></svg>Idées';t.className=tab==='idees'?'on':'';t.onclick=()=>go('idees');nav.insertBefore(t,nav.lastElementChild)})(render);
+render();
+</script>
+<script>
+let RANKS=[['Iron','#8a8d91',0,'▪'],['Bronze','#b9763a',500,'▲'],['Silver','#c7ccd4',1500,'◆'],['Gold','#e5b93c',3000,'★'],['Platinum','#8ecbff',5000,'✦'],['Diamond','#22e0e6',8000,'❖'],['Elite','#a66bff',12000,'⬢'],['Master','#ff453a',17000,'✪'],['Grandmaster','#a3121d',23000,'♛'],['Legend','#ffd84d',30000,'☀']].map(([nom,couleur,seuil,ico])=>({nom,couleur,seuil,ico,actif:true}));
+const MUS={pec:['Pectoraux',/développé (couché|incliné)|pompes|écarté|dips/i],abd:['Abdominaux',/crunch|gainage|relevés? de jambes|abdo/i],ep:['Épaules',/militaire|latérales|oiseau|épaule/i],bi:['Biceps',/^(?!leg).*(curl|marteau)/i],tri:['Triceps',/triceps|dips/i],av:['Avant-bras',/poignet|avant-bras/i],tra:['Trapèzes',/rowing|shrug|trap/i],dor:['Grand dorsal',/traction|tirage|rowing/i],lom:['Lombaires',/soulevé|lombaire/i],qua:['Quadriceps',/squat|presse à cuisses|fentes|leg extension/i],isc:['Ischio-jambiers',/leg curl|roumain|ischio/i],mol:['Mollets',/mollet/i],fes:['Fessiers',/hip thrust|fessier|squat|fentes/i]};
+const EP='M70 71C56 72 48 82 50 100C60 96 66 88 74 76Z',AV='M43 143C35 160 30 182 29 202L39 204C46 186 54 166 56 146C52 140 46 140 43 143Z';
+const FRONT={tra:'M89 56L90 68 70 70Z',ep:EP,pec:'M99 72L78 74C68 84 66 100 74 108C84 114 94 112 99 106Z',bi:'M50 103C44 116 42 130 45 138C55 135 61 121 63 103C58 98 54 99 50 103Z',av:AV,abd:'M99 115L87 116 88 132H99ZM99 135H88L89 152H99ZM99 155H89L91 174 99 180ZM83 118L75 112 78 166 86 174Z',qua:'M76 196C68 225 70 262 78 292L87 296C96 270 98 240 96 214Z',mol:'M78 316C72 334 76 356 82 372L89 340 87 316Z'};
+const BACK={tra:'M99 52L90 62 70 71 86 86 99 126Z',ep:EP,tri:'M50 103C43 116 42 132 46 141C57 135 63 120 63 104Z',av:AV,dor:'M97 130L85 90 70 93C68 118 77 143 90 160Z',lom:'M99 134L92 162 88 182H99Z',fes:'M99 186C84 180 72 192 72 212C78 229 92 229 99 220Z',isc:'M74 232C72 256 74 276 80 296H92C98 272 98 250 96 232Q85 238 74 232Z',mol:'M78 312C68 330 74 352 82 364C94 354 98 330 92 312Z'};
+let selM='',ranksLoaded=false,dist='';
+function muscles(h){h.sets.length&&Object.entries(MUS).forEach(([k,[,re]])=>{const x=h.sets.filter(y=>re.test(y.ex));if(!x.length)return;const m=S.mus[k]||={n:0,vol:0};m.n++;m.vol+=vol(x);m.last=h.date})}
+function mus(){if(!S.mus){S.mus={};S.hist.forEach(muscles)}return S.mus}
+finish=(old=>function(){const L=S.live;mus();old();if(L&&!S.live){muscles(S.hist.at(-1));save()}})(finish);
+const list=()=>RANKS.filter(r=>r.actif).sort((a,c)=>a.seuil-c.seuil);
+const rank=xp=>list().filter(r=>xp>=r.seuil).pop()||list()[0];
+
+function figure(paths,label){const half=Object.entries(paths).map(([k,d])=>'<path class="m '+(mus()[k]?'t ':'')+(selM===k?'sel':'')+'" d="'+d+'" onclick="selM=\''+k+'\';render()"><title>'+MUS[k][0]+'</title></path>').join('');
+ const h='<path fill="#2a2a30" d="M101 48L90 50 88 62C70 66 52 70 48 88L42 130 34 170 26 206 30 220 40 218 44 204 54 168 66 112 74 170C68 200 68 250 76 300C70 330 72 350 80 384L76 404H96L94 384 97 300 101 215Z"/>'+half;
+ return '<svg viewBox="20 8 160 400" role="img" aria-label="'+label+'"><circle cx="100" cy="30" r="18" fill="#2a2a30"/><g>'+h+'</g><g transform="matrix(-1 0 0 1 200 0)">'+h+'</g></svg>'}
+
+views.rank=()=>{const r=rank(S.xp),nx=list().find(x=>x.seuil>S.xp),m=mus()[selM];
+ let info='<div class="mu">Touche un muscle pour voir ses statistiques.</div>';
+ if(selM){const pr=Object.entries(records()).filter(([n])=>MUS[selM][1].test(n));
+  info='<b>'+MUS[selM][0]+'</b><div class="mu">'+(m?m.n+' entraînements, '+Math.round(m.vol)+' kg soulevés, dernier le '+new Date(m.last).toLocaleDateString('fr-FR')+', niveau '+(1+Math.floor(m.n/5)):'Pas encore entraîné')+'</div>'+pr.map(([n,v])=>'<div class="line"><span>'+esc(n)+'</span><span>'+v.w+' kg</span></div>').join('')}
+ let admin=false;try{admin=!!D.p?.is_admin}catch(e){}
+ return '<h1>My Rank</h1><div class="c dark center" style="--rk:'+esc(r.couleur)+'"><div style="font-size:46px;color:var(--rk)">'+esc(r.ico)+'</div><h1 style="color:var(--rk)">'+esc(r.nom)+'</h1><div>'+S.xp+' XP</div><progress style="--ac:var(--rk)" max="'+(nx?nx.seuil-r.seuil:1)+'" value="'+(nx?S.xp-r.seuil:1)+'"></progress><div class="mu">'+(nx?'Encore '+(nx.seuil-S.xp)+' XP avant '+esc(nx.nom):'Rang maximal atteint')+'</div><div class="body '+(r.nom==='Legend'?'glow':'')+'">'+figure(FRONT,'Corps de face')+figure(BACK,'Corps de dos')+'</div>'+info+'</div>'
+ +card('<b>Statistiques</b><div class="line"><span>Muscles entraînés</span><span>'+Object.keys(mus()).length+' / 13</span></div><div class="line"><span>Exercices avec record</span><span>'+Object.keys(records()).length+'</span></div>')
+ +card('<b>Rangs débloqués</b>'+Object.entries(S.ranks||{}).map(([n,d])=>'<div class="line"><span>'+esc(n)+'</span><span class="mu">'+new Date(d).toLocaleDateString('fr-FR')+'</span></div>').join(''))
+ +b('Ouvrir la boutique',"go('shop')")
+ +(admin?'<h2>Administration des rangs</h2>'+[...RANKS,{nom:'',couleur:'#888888',seuil:0,ico:'◆',actif:false}].map(x=>'<div class="c adm"><div class="row"><input data-k="nom" placeholder="Nouveau rang" value="'+esc(x.nom)+'" '+(x.nom?'readonly':'')+'><input data-k="couleur" type="color" value="'+esc(x.couleur)+'"><input data-k="seuil" type="number" min="0" value="'+x.seuil+'"><label><input data-k="actif" type="checkbox" style="width:auto" '+(x.actif?'checked':'')+'> Actif</label></div></div>').join('')+b('Enregistrer les rangs','saveRanks()','p')+' '+b('Voir la répartition','spread()')+card(dist||'Répartition non chargée'):'')};
+
+async function loadRanks(){try{const {data}=await db.from('ranks').select('*');if(data?.length){RANKS=data;render()}}catch(e){}}
+async function saveRanks(){const rows=[...document.querySelectorAll('.adm')].map(el=>{const f=k=>el.querySelector('[data-k='+k+']');return{nom:f('nom').value.trim(),couleur:f('couleur').value,seuil:+f('seuil').value,actif:f('actif').checked,ico:RANKS.find(r=>r.nom===f('nom').value)?.ico||'◆'}}).filter(x=>x.nom);
+ const {error}=await db.from('ranks').upsert(rows);if(error)return alert(error.message);await loadRanks();alert('Rangs enregistrés.')}
+async function spread(){const {data,error}=await db.from('profiles').select('xp');if(error)return alert(error.message);const n={};data.forEach(u=>{const k=rank(u.xp).nom;n[k]=(n[k]||0)+1});dist=Object.entries(n).map(([k,v])=>esc(k)+' : '+v).join('<br>');render()}
+
+render=(old=>function(){old();if(S.live)return;
+ const r=rank(S.xp),first=!S.ranks;S.ranks||={};
+ if(!S.ranks[r.nom]){S.ranks[r.nom]=Date.now();save();if(!first){document.body.insertAdjacentHTML('beforeend','<div id="up" role="alert" style="color:'+esc(r.couleur)+'"><b>'+esc(r.ico)+'</b><h1>Nouveau rang : '+esc(r.nom)+'</h1><button onclick="this.parentNode.remove()">Continuer</button></div>')}}
+ const nav=$('nav');[...nav.children].find(x=>x.textContent==='Boutique')?.remove();
+ const t=document.createElement('button');t.innerHTML='<svg viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 5-4 8-8 9-4-1-8-4-8-9V6z"/></svg>Rank';t.className=tab==='rank'?'on':'';t.onclick=()=>go('rank');nav.insertBefore(t,nav.children[1])})(render);
+render();loadRanks();
 </script>
 </body>
 </html>
