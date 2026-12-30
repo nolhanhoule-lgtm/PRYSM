@@ -20,7 +20,10 @@ async function pull(){
  D.p=p;S.xp=p.xp;S.coins=w.coins;S.owned=w.owned;save();
 }
 async function flush(){
- for(const x of [...(S.pending||[])]){await run(db.rpc('log_session',x));S.pending=S.pending.filter(y=>y.cle!==x.cle);save()}
+ for(const x of [...(S.pending||[])]){
+  const {error}=await db.rpc('log_session',x);
+  if(error){console.warn('Séance non synchronisée, nouvel essai plus tard',error.message);continue}
+  S.pending=S.pending.filter(y=>y.cle!==x.cle);save()}
  await pull();
 }
 async function login(u){
