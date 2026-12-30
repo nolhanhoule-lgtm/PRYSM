@@ -1,11 +1,11 @@
 // PRYSM : identité visuelle (palette, logo, favicon, mouvements)
 (()=>{
-const logo="data:image/svg+xml,"+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="15" fill="#08090D"/><path d="M32 9L54 50H10Z" fill="#8957FF"/><path d="M32 9L32 50H10Z" fill="#A78BFA"/><path d="M32 29L43 50H21Z" fill="#08090D"/><path d="M40 33L58 27V34L44 41Z" fill="#54C8FF"/></svg>');
+const logo='assets/logo-principal.svg';
 const css=document.createElement('style');
 css.textContent=`
 :root{color-scheme:dark;--bg:#08090D;--card:#10121A;--tx:#F5F5F7;--mu:#9295A3;--line:#ffffff14;--violet:#8957FF;--violet2:#A78BFA;--glace:#54C8FF;--ok:#3DDC97;--alerte:#FFB454;--erreur:#FF5C7A}
 body{background:radial-gradient(900px 420px at 50% -160px,#8957FF26,transparent),var(--bg);background-attachment:fixed}
-main::before{content:"PRYSM";display:block;height:28px;margin-bottom:14px;padding-left:38px;background:url("${logo}") left center/28px no-repeat;font-weight:800;font-size:15px;line-height:28px;letter-spacing:.34em}
+main::before{content:"";display:block;height:30px;margin-bottom:18px;background:url("${logo}") left center/contain no-repeat}") left center/28px no-repeat;font-weight:800;font-size:15px;line-height:28px;letter-spacing:.34em}
 h1{font-weight:700;letter-spacing:-.035em}
 .c,.ex,.group{background:var(--card);border-radius:20px;box-shadow:inset 0 1px 0 #ffffff0a,0 8px 24px #0004}
 .group>.c{box-shadow:none}
@@ -27,7 +27,6 @@ progress{height:6px}
 @keyframes entree{from{opacity:0;transform:translateY(8px)}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}`;
 document.head.append(css);
-for(const rel of ['icon','apple-touch-icon']){const l=document.createElement('link');l.rel=rel;l.href=logo;document.head.append(l)}
 
 // Violet par défaut ; les thèmes achetés en boutique restent prioritaires
 let vu;
