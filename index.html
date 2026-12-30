@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<title>Prime</title>
-<meta name="apple-mobile-web-app-title" content="Prime">
+<title>PRYSM</title>
+<meta name="apple-mobile-web-app-title" content="PRYSM">
 <style>
 :root{color-scheme:light dark;--bg:#f5f5f7;--card:#fff;--tx:#1d1d1f;--mu:#6e6e73;--ac:#e8380d}
 @media(prefers-color-scheme:dark){:root{--bg:#000;--card:#1c1c1e;--tx:#f5f5f7;--mu:#98989d}}
@@ -141,7 +141,7 @@ const views={
 home(){
  const week=S.hist.filter(h=>h.date>=monday()).length, today=S.seances.find(s=>s.id===S.plan[(new Date().getDay()+6)%7]);
  const goal=Object.values(S.plan).filter(Boolean).length||3;
- return `<h1>Prime</h1>`
+ return `<h1>PRYSM</h1>`
  +card(`<b>${week} / ${goal} séances cette semaine</b><progress max="${goal}" value="${week}"></progress><div class="mu">${S.hist.length} au total, ${Object.keys(records()).length} exercices avec record</div>`)
  +card(`Niveau ${Math.floor(S.xp/500)+1}<progress max="500" value="${S.xp%500}"></progress><div class="mu">${S.xp%500} / 500 XP, ${S.coins} Coins</div>`)
  +(today?card(`<b>Aujourd’hui : ${esc(today.nom)}</b><p>${b('Commencer en mode Focus',`start(${S.seances.indexOf(today)})`,'p')}</p>`):b('Choisir une séance',"go('seances')",'p'));
@@ -220,7 +220,7 @@ render=function(){
 views.home=()=>{
  const week=S.hist.filter(h=>h.date>=monday()).length,goal=Object.values(S.plan).filter(Boolean).length||3;
  const i=S.seances.findIndex(s=>s.id===S.plan[(new Date().getDay()+6)%7]),s=S.seances[i];
- return '<div class="mu">'+new Date().toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'})+'</div><h1>Prime</h1>'
+ return '<div class="mu">'+new Date().toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'})+'</div><h1>PRYSM</h1>'
  +(connected()?'':card('<b>Sauvegarde ta progression</b><p class="mu">Connecte-toi pour la retrouver sur tous tes appareils.</p>'+b('Se connecter ou créer un compte','compte()','p')))
  +card('<div class="center"><div class="ring" style="--v:'+Math.min(100,week/goal*100)+'"><span>'+week+'/'+goal+'</span></div><b>Séances cette semaine</b></div>')
  +card('<b>'+(s?'Aujourd’hui : '+esc(s.nom):'Aucune séance prévue aujourd’hui')+'</b><p>'+(s?b('Commencer la séance','start('+i+')','p'):b('Choisir une séance',"go('seances')",'p'))+'</p>')
@@ -253,7 +253,7 @@ views.home=()=>{
  const done=new Set(week.map(h=>(new Date(h.date).getDay()+6)%7));
  const i=S.seances.findIndex(x=>x.id===S.plan[today]),x=S.seances[i];
  let on=false;try{on=!!me}catch(e){}
- return '<div class="mu">'+new Date().toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'})+'</div><h1>Prime</h1>'
+ return '<div class="mu">'+new Date().toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'})+'</div><h1>PRYSM</h1>'
  +'<div class="hero">'+week.length+'<small> / '+goal+' séances</small></div><div class="days">'+J.map((j,d)=>'<span class="'+(done.has(d)?'done':'')+(d===today?' today':'')+'"><i></i>'+j[0]+'</span>').join('')+'</div>'
  +card('<div class="mu">Aujourd’hui</div><h2 style="margin:2px 0 8px">'+(x?esc(x.nom):'Repos')+'</h2>'+(x?x.ex.map(e=>'<div class="line"><span>'+esc(e.n)+'</span><span class="mu">'+e.s+' × '+e.r+'</span></div>').join(''):'<div class="mu">Aucune séance prévue</div>')+'<p>'+(x?b('Commencer','start('+i+')','p'):b('Choisir une séance',"go('seances')",'p'))+'</p>')
  +card('<div class="line"><span>Niveau '+(Math.floor(S.xp/500)+1)+'</span><span class="mu">'+S.coins+' Coins</span></div><progress max="500" value="'+(S.xp%500)+'"></progress>')
@@ -342,10 +342,10 @@ focus=(old=>function(){const L=S.live,k=L.sets.length;
 render();
 </script>
 <script>
-views.idees=()=>'<h1>Idées</h1><p class="mu">Une recommandation pour améliorer Prime ? Envoie-la.</p><input id="who" placeholder="Ton pseudo (facultatif)" maxlength="40"><textarea id="idea" rows="6" maxlength="1500" placeholder="Ta recommandation"></textarea><p>'+b('Envoyer','sendIdea(this)','p')+'</p><div class="mu" id="sent" role="status"></div>';
+views.idees=()=>'<h1>Idées</h1><p class="mu">Une recommandation pour améliorer PRYSM ? Envoie-la.</p><input id="who" placeholder="Ton pseudo (facultatif)" maxlength="40"><textarea id="idea" rows="6" maxlength="1500" placeholder="Ta recommandation"></textarea><p>'+b('Envoyer','sendIdea(this)','p')+'</p><div class="mu" id="sent" role="status"></div>';
 async function sendIdea(btn){const message=$('idea').value.trim(),out=$('sent');if(!message){out.textContent='Écris d’abord ta recommandation.';return}
  btn.disabled=true;out.textContent='Envoi…';
- try{const r=await fetch('https://formsubmit.co/ajax/nolhanhoule@icloud.com',{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify({_subject:'Prime : nouvelle recommandation',pseudo:$('who').value||'Anonyme',message})});
+ try{const r=await fetch('https://formsubmit.co/ajax/nolhanhoule@icloud.com',{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify({_subject:'PRYSM : nouvelle recommandation',pseudo:$('who').value||'Anonyme',message})});
   const d=await r.json();if(!r.ok||String(d.success)!=='true')throw 0;$('idea').value='';out.textContent='Merci, ta recommandation est envoyée.'}
  catch(e){out.textContent='L’envoi a échoué. Ton texte est conservé, réessaie plus tard.'}
  btn.disabled=false}
