@@ -1,5 +1,12 @@
 // PRYSM : récupération estimée, progression et statistiques
 (()=>{
+// Reconnaît les exercices avec ou sans accents
+const norme=t=>String(t).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+Object.entries({pec:/developpe (couche|incline|decline)|pompe|ecarte|\bdips|\bpec/,abd:/crunch|gainage|releves? de jambes|abdo/,
+ ep:/militaire|developpe (halteres|epaules)|laterale|oiseau|epaule/,bi:/^(?!leg).*(curl|marteau)/,tri:/triceps|dips|barre au front/,
+ av:/poignet|avant-bras/,tra:/rowing|shrug|trap/,dor:/traction|tirage|rowing/,lom:/souleve|lombaire/,qua:/squat|presse|fentes?|leg extension/,
+ isc:/leg curl|roumain|ischio/,mol:/mollet/,fes:/hip thrust|fessier|squat|fentes?/})
+ .forEach(([k,re])=>MUS[k][1]={test:n=>re.test(norme(n))});
 const css=document.createElement('style');
 css.textContent='.body .m.r0{fill:#ff453a;opacity:1}.body .m.r1{fill:#ff9f0a;opacity:1}.body .m.r2{fill:#30d158;opacity:1}.leg i{display:inline-block;width:10px;height:10px;border-radius:3px;margin:0 4px 0 10px}.bar{height:8px;border-radius:4px;background:var(--ac,#e8380d)}';
 document.head.append(css);
@@ -62,6 +69,6 @@ const courbes=views.prog;
 views.prog=()=>courbes()+(S.hist.length?stats()+card('<b>Prochaine séance : suggestions</b><div class="mu">Facultatif, seulement si ta technique reste propre.</div>'+conseils()):'');
 
 const afficher=render;
-render=function(){afficher();colorer()};
+render=function(){if(S.musV!==2){delete S.mus;S.musV=2}afficher();colorer()};
 render();
 })();
