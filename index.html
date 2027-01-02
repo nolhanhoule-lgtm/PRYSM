@@ -118,8 +118,8 @@ const base={seances:[
  mk('Pull','Tirage vertical;4;10;40;90\nRowing barre;3;10;30;90\nCurl biceps;3;12;10;60'),
  mk('Legs','Squat;4;8;50;120\nSoulevé de terre roumain;3;10;40;90\nMollets debout;3;15;30;60')],
  hist:[],plan:{},coins:0,xp:0,owned:['#e8380d'],accent:'#e8380d',live:null};
-let S=base, tab='home', edit=null;
-try{S={...base,...JSON.parse(localStorage.getItem(KEY))}}catch(e){}
+let S=structuredClone(base), tab='home', edit=null;
+try{S={...structuredClone(base),...JSON.parse(localStorage.getItem(KEY))}}catch(e){}
 function save(){S.at=Date.now();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){alert('Sauvegarde impossible sur ce navigateur')}window.onSave?.()}
 const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const $=id=>document.getElementById(id);
@@ -199,7 +199,7 @@ setInterval(tick,500);
 render();
 </script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.js"></script>
-<script src="social.js"></script>
+<script src="social.js?v=2"></script>
 <script>
 (()=>{
 const I={Accueil:'M3 11l9-8 9 8v10h-6v-6H9v6H3z',Séances:'M3 9v6M6 6v12M18 6v12M21 9v6M6 12h12',Planning:'M4 6h16v15H4zM4 10h16M8 3v5M16 3v5',Historique:'M4 20V11M10 20V4M16 20v-7M22 20H2',Boutique:'M5 8h14l-1 13H6zM9 8V6a3 3 0 016 0v2',Compte:'M12 12a4 4 0 100-8 4 4 0 000 8zM4 21c1-5 15-5 16 0'};
@@ -283,7 +283,7 @@ function add(h){const names=[...new Set(h.sets.map(x=>x.ex))];names.forEach(n=>{
 function prog(){if(!S.prog){S.prog={};S.best={};S.last={};S.hist.forEach(add)}return S.prog}
 records=()=>{prog();return S.best};
 const oldFinish=finish;
-finish=function(){const L=S.live;prog();oldFinish();if(L&&!S.live){add(S.hist.at(-1));S.hist=S.hist.slice(-30);save()}};
+finish=function(){const L=S.live;prog();oldFinish();if(L&&!S.live){add(S.hist.at(-1));S.hist=S.hist.slice(-200);save()}};
 
 const row=(e={n:'',s:3,r:10,w:0,rest:90})=>'<div class="ex"><input data-k="n" placeholder="Nom de l’exercice" value="'+esc(e.n)+'"><div class="grid">'+[['s','Séries'],['r','Reps'],['w','Kg'],['rest','Repos (s)']].map(([k,l])=>'<label>'+l+'<input data-k="'+k+'" type="number" inputmode="decimal" min="0" step="any" value="'+e[k]+'"></label>').join('')+'</div><div class="row"><button onclick="const x=this.closest(\'.ex\');x.previousElementSibling?.classList.contains(\'ex\')&&x.previousElementSibling.before(x)">Monter</button><button onclick="this.closest(\'.ex\').remove()">Retirer</button></div></div>';
 const oldSeances=views.seances;
@@ -308,8 +308,8 @@ render=function(){
  if(!S.live){const nav=document.getElementById('nav'),t=document.createElement('button');
   t.innerHTML='<svg viewBox="0 0 24 24"><path d="M3 17l6-6 4 4 8-9"/></svg>Courbes';t.className=tab==='prog'?'on':'';t.onclick=()=>go('prog');nav.insertBefore(t,nav.lastElementChild)}
  else if(!S.live.warm){prog();const e=S.live.ex[S.live.i],prev=S.last[e.n];if(!prev)return;
-  const k=S.live.sets.filter(x=>x.ex===e.n).length,[w,r]=prev[k]||prev.at(-1),input=document.getElementById('w');
-  input.value=w;document.getElementById('r').value=r;
+  const done=S.live.sets.filter(x=>x.ex===e.n),k=done.length,[w,r]=prev[k]||prev.at(-1),jour=done.at(-1),input=document.getElementById('w');
+  input.value=jour?jour.w:w;document.getElementById('r').value=jour?jour.r:r;
   input.closest('.c').insertAdjacentHTML('afterbegin','<p>Dernière fois : <b>'+w+' kg × '+r+'</b>. Essaie '+(r+1)+' répétitions, ou un peu plus lourd si c’était facile.</p>')}
 };
 
@@ -427,9 +427,9 @@ auth=async function(neuf){const out=$('msg'),say=t=>out.textContent=t,email=$('m
 views.home=(old=>()=>old()+(conf().home?widget(true):''))(views.home);
 render();
 </script>
-<script src="plus.js"></script>
-<script src="corps.js"></script>
-<script src="prysm.js"></script>
-<script type="module" src="corps3d.js"></script>
+<script src="plus.js?v=2"></script>
+<script src="corps.js?v=2"></script>
+<script src="prysm.js?v=2"></script>
+<script src="fix.js?v=2"></script>
 </body>
 </html>

@@ -5,7 +5,7 @@ const css=document.createElement('style');
 css.textContent=`
 :root{color-scheme:dark;--bg:#08090D;--card:#10121A;--tx:#F5F5F7;--mu:#9295A3;--line:#ffffff14;--violet:#8957FF;--violet2:#A78BFA;--glace:#54C8FF;--ok:#3DDC97;--alerte:#FFB454;--erreur:#FF5C7A}
 body{background:radial-gradient(900px 420px at 50% -160px,#8957FF26,transparent),var(--bg);background-attachment:fixed}
-main::before{content:"";display:block;height:30px;margin-bottom:18px;background:url("${logo}") left center/contain no-repeat}") left center/28px no-repeat;font-weight:800;font-size:15px;line-height:28px;letter-spacing:.34em}
+main::before{content:"";display:block;height:30px;margin-bottom:18px;background:url("${logo}") left center/contain no-repeat}
 h1{font-weight:700;letter-spacing:-.035em}
 .c,.ex,.group{background:var(--card);border-radius:20px;box-shadow:inset 0 1px 0 #ffffff0a,0 8px 24px #0004}
 .group>.c{box-shadow:none}

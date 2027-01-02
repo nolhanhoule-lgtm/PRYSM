@@ -30,7 +30,7 @@ async function login(u){
  if(me?.id===u.id)return;me=u;
  const c=await run(db.from('saves').select('data').eq('id',u.id).maybeSingle());
  if(S.uid&&S.uid!==u.id)S=structuredClone(base);
- if(c?.data&&(S.uid!==u.id||c.data.at>(S.at||0)))S=c.data;
+ if(document.readyState!=='complete')await new Promise(r=>addEventListener('load',r));if(c?.data)fusion(c.data,u.id);
  S.uid=u.id;ready=true;save();await flush();await load();render();
 }
 const baseFinish=finish;
